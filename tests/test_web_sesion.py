@@ -175,8 +175,13 @@ class ComandosTests(unittest.TestCase):
                    "battery_drain": 4.0, "battery_drain_nodo": 4.0,
                    "move_speed": 1.5, "movilidad": "repartir",
                    "movilidad_usuarios": "grupos", "velocidad_usuarios": 1.0,
-                   "protocolo_datos": "inundacion", "tipo_paquete": "tcp"}
+                   "protocolo_datos": "inundacion", "tipo_paquete": "tcp",
+                   "modelo_medio": "log_distancia", "exponente_n": 4.5,
+                   "faf1_db": 1.0, "faf2_db": 2.0, "sombra_db": 15.0,
+                   "batman_estricto": 1}
         self.assertEqual(set(cambios), set(PARAMETROS))
+        # los parámetros del modelo en dB sólo cuentan con ese modelo
+        de_db = {"exponente_n", "faf1_db", "faf2_db", "sombra_db"}
 
         def huella(sim):
             return (sim.medium.attempted, sim.medium.delivered,
@@ -191,8 +196,12 @@ class ComandosTests(unittest.TestCase):
         opciones = dict(semilla=2, trafico=3,
                         parametros={"movilidad_usuarios": "random_waypoint"})
         for clave, valor in cambios.items():
-            a = construir_sesion(main_mod.ruta_escenario("denso"), **opciones)
-            b = construir_sesion(main_mod.ruta_escenario("denso"), **opciones)
+            ops = dict(opciones)
+            if clave in de_db:
+                ops["parametros"] = dict(opciones["parametros"],
+                                         modelo_medio="log_distancia")
+            a = construir_sesion(main_mod.ruta_escenario("denso"), **ops)
+            b = construir_sesion(main_mod.ruta_escenario("denso"), **ops)
             a.avanzar_sincrono(10)
             b.avanzar_sincrono(10)
             b.comando("parametro", {"clave": clave, "valor": valor})

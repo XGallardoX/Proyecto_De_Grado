@@ -1,0 +1,14 @@
+{
+  "nombre": "sensibilidad_medio",
+  "duracion": 240,
+  "semillas": 10,
+  "escenarios": [
+    {"config": "escenarios/fallos/cobertura_edificio.txt", "etiqueta": "original_en_db",
+     "parametros": {"modelo_medio": "log_distancia"}},
+    {"config": "escenarios/fallos_db/cobertura_edificio.txt", "etiqueta": "cobertura_edificio_db"},
+    {"config": "escenarios/fallos_db/fallo_redundante.txt", "etiqueta": "fallo_redundante_db"},
+    {"config": "escenarios/fallos_db/fallo_puente.txt", "etiqueta": "fallo_puente_db"},
+    {"config": "escenarios/fallos_db/fallo_borde.txt", "etiqueta": "fallo_borde_db"},
+    {"config": "escenarios/fallos_db/fallo_cascada.txt", "etiqueta": "fallo_cascada_db"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "nombre": "robustez_db",
+  "duracion": 240,
+  "semillas": 30,
+  "escenarios": [
+    {"config": "escenarios/fallos_db/robustez_azar.txt", "etiqueta": "azar_db", "trafico": 6},
+    {"config": "escenarios/fallos_db/robustez_dirigida.txt", "etiqueta": "dirigida_db", "trafico": 6}
+  ]
+}

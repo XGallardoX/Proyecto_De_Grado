@@ -16,10 +16,16 @@ solo con información local y medir lo que cree cada nodo.
 
 \textbf{Sobre el diseño (objetivo 2).} La arquitectura en capas deja el código
 del nodo sin cambios y reemplaza únicamente la red por un modelo del medio que
-depende de la distancia y de los pisos. Los paquetes avanzan con la tabla de
+depende de la distancia y de los pisos. Ese modelo se puede expresar también en
+decibelios, con el factor de atenuación por piso medido en edificios reales, y
+la comparación mostró que el modelo lineal subestimaba mucho la pérdida entre
+pisos. Los paquetes avanzan con la tabla de
 rutas de cada nodo y los Gateway se mueven solo con lo que oyen, con lo que se
 eliminaron los tres usos de información global, que quedan solo como referencia
-de comparación.
+de comparación. Con esas reglas, los Gateway forman un sistema multiagente: cada
+uno percibe solo a sus vecinos y decide por su cuenta, y la cobertura de la malla
+aparece de esas decisiones locales. Es inteligencia artificial distribuida con
+reglas diseñadas, no aprendizaje automático: no hay entrenamiento.
 
 \textbf{Sobre la implementación (objetivo 3).} Se obtuvo un simulador que se
 configura con archivos, con dos tipos de mapa, tres modos de movimiento de los
@@ -30,9 +36,12 @@ que el tiempo real hasta unas decenas de nodos, y más lento con 100 nodos
 juntos. Su ventaja frente a la emulación es el control y las mediciones, no el
 tamaño.
 
-\textbf{Sobre las pruebas (objetivo 4).} De las once pruebas de simulación,
-ocho dieron lo esperado y tres lo dieron en parte: P6 en el 40~\% de los
-casos, P7 en el 67~\% y P9 en el 50~\% (Tabla~\ref{tab:resumen-pruebas}). Con el despliegue de referencia, 10
+\textbf{Sobre las pruebas (objetivo 4).} De las once pruebas de simulación
+originales, ocho dieron lo esperado y tres lo dieron en parte: P6 en el 40~\%
+de los casos, P7 en el 67~\% y P9 en el 50~\% (Tabla~\ref{tab:resumen-pruebas}).
+Las tres pruebas añadidas tras la revisión del trabajo (P12 a P14) ponen a prueba
+esos resultados con batman-adv, con un medio en decibelios y con un enrutador
+más cercano al protocolo. Con el despliegue de referencia, 10
 semillas en las pruebas de fallos y de tipos de paquete y 30 en las
 comparaciones de las pruebas P7 a P9, se concluye que:
 
@@ -56,31 +65,43 @@ supera a B.A.T.M.A.N. en campo abierto con cerca del doble de transmisiones, y
 queda muy por debajo en el edificio (0.465 frente a 0.811). Este resultado vale
 para un medio sin colisiones.
 \item \textit{Repetibilidad.} Las tablas de resultados salieron idénticas byte
-a byte al repetir las corridas en dos computadores.
+a byte al repetir las corridas en dos computadores. Esto muestra que el
+simulador es determinista, no que sus resultados sean válidos para una red real.
+\item \textit{Validez de los supuestos.} En una red emulada de cinco nodos, el simulador eligió el mismo camino que batman-adv, cambió de ruta en un tiempo parecido tras la caída de un nodo redundante (25 a 31~s frente a 24~s) y se comportó igual ante la caída de un puente; formó la malla más rápido (6~s frente a 28~s), porque usa una ruta desde el primer OGM (P12). Con el medio en
+decibelios (P13) y con el enrutador estricto (P14), las conclusiones sobre la
+cobertura y sobre los fallos dirigidos se mantienen; cambian las magnitudes del
+protocolo, y la ventaja del movimiento descentralizado con tráfico se sostiene
+en \texttt{denso} pero no en \texttt{base}. Reenviar solo la copia del mejor
+vecino reduce los bucles a menos de la mitad.
 \end{itemize}
 
 En conjunto, varios de estos resultados solo aparecieron al ejecutar el código
 del nodo, exigir decisiones locales y medir lo que cree cada nodo, y algunos
 contradijeron lo que el propio proyecto daba por cierto. Las conclusiones valen
-para esta implementación bajo este medio. No se hizo una validación con equipos
-físicos ni contra batman-adv, que es la principal tarea pendiente.
+para esta implementación bajo este medio. La comparación con batman-adv se hizo
+con una red emulada pequeña; falta la validación con equipos de radio, que es la
+principal tarea pendiente.
 
 \section{Recomendaciones}
 \label{sec:recomendaciones}
 
 \begin{itemize}
-\item \textbf{Validación externa.} Es la prioridad. Instalar el nodo de red
-(\texttt{mesh/node.py}) en un grupo pequeño de equipos de radio, repetir las
-pruebas de fallo y comparar con la simulación; y comparar una topología con
-batman-adv en un emulador o con un modelo en ns-3.
-\item \textbf{Acercar el protocolo a B.A.T.M.A.N.} Reenviar solo la copia del
-mejor vecino y borrar los nodos de origen que llevan tiempo en silencio, y
-medir cuánto se reducen los bucles y las pérdidas por rutas viejas.
+\item \textbf{Validación externa.} Es la prioridad. La prueba P12 comparó el
+simulador con batman-adv en una red emulada de cinco nodos; falta instalar el
+nodo de red (\texttt{mesh/node.py}) en un grupo pequeño de equipos de radio,
+repetir las pruebas de fallo y comparar con la simulación, y ampliar la
+comparación con batman-adv a redes más grandes y con pérdidas que varíen.
+\item \textbf{Acercar el protocolo a B.A.T.M.A.N.} La variante estricta (P14)
+reenvía solo la copia del mejor vecino, penaliza los saltos y purga las rutas.
+Falta medir la calidad en los dos sentidos, con la ventana de 64 mensajes y un
+OGM por segundo, como batman-adv, y decidir si la variante pasa a ser la
+implementación por defecto.
 \item \textbf{Mejorar el medio.} Añadir enlaces que no sean simétricos, cambios
 en el tiempo, colisiones y una capa de acceso al medio, para responder a las
 críticas conocidas a los modelos simples~\cite{Kotz2004Assumptions} y para
-evaluar la inundación con su costo real~\cite{Ni1999BroadcastStorm}. Calibrar
-el medio con mediciones en un edificio~\cite{Seidel1992Multifloor}.
+evaluar la inundación con su costo real~\cite{Ni1999BroadcastStorm}. El modelo en
+decibelios (P13) es un primer paso; falta calibrar su exponente y su
+desviación con mediciones en un edificio~\cite{Seidel1992Multifloor}.
 \item \textbf{Retardo y transporte.} Resolver los saltos con un retardo en
 lugar de dentro de un paso, lo que permitiría medir el retardo de los paquetes
 y representar TCP con sus tiempos de espera y su control de
@@ -89,11 +110,14 @@ congestión~\cite{Eddy2022TCP}.
 la calidad de los enlaces y no solo el alcance, para que las tablas de rutas no
 se queden atrás. Evaluar los umbrales en escenarios que no se usaron para
 ajustarlos.
-\item \textbf{Aprendizaje de las reglas locales.} El simulador ofrece un
-entorno repetible, con agentes que solo tienen información parcial, resultados
-medibles y un costo bajo por corrida. Esto permite plantear, como continuación
-en inteligencia artificial, que los Gateway aprendan su regla de movimiento, y
-compararla con la de este trabajo.
+\item \textbf{Aprendizaje de las reglas locales.} Hoy los Gateway son agentes
+con reglas fijas, diseñadas a mano. El simulador ofrece un entorno repetible,
+con agentes que solo tienen información parcial, resultados medibles y un costo
+bajo por corrida. Esto permite plantear, como continuación en inteligencia
+artificial, que los Gateway aprendan su regla de movimiento, por ejemplo con
+aprendizaje por refuerzo multiagente~\cite{Stone2000Multiagent}, y
+compararla con la de este trabajo. Eso sí sería aprendizaje automático; lo que
+hace este trabajo no lo es.
 \item \textbf{Tamaño.} Optimizar el procesamiento de los OGM, que consume la
 mayor parte del tiempo, para superar el límite actual de unos 100 nodos juntos.
 \item \textbf{Estadística.} Las comparaciones de las pruebas P7 a P9 ya usan

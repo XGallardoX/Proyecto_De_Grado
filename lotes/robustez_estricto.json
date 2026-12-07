@@ -1,0 +1,23 @@
+{
+  "nombre": "robustez_estricto",
+  "duracion": 240,
+  "semillas": 30,
+  "escenarios": [
+    {
+      "config": "escenarios/fallos/robustez_azar.txt",
+      "etiqueta": "azar",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "config": "escenarios/fallos/robustez_dirigida.txt",
+      "etiqueta": "dirigida",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    }
+  ]
+}

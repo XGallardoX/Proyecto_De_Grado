@@ -99,7 +99,11 @@ repositorio, que indica los escenarios, las semillas y la duración. El catálog
 completo, con el nombre, el propósito y el resultado esperado de cada prueba,
 está en la Sección~\ref{sec:pruebas}. En total son 45 configuraciones: 28 con
 10 semillas y 17 con 30 (las que comparan modos de movimiento, fallos y
-protocolos en las pruebas P7 a P9), es decir, 790 corridas.
+protocolos en las pruebas P7 a P9), es decir, 790 corridas. Las pruebas P12 a
+P14, añadidas tras la revisión del trabajo, suman 520 corridas del simulador
+(20 de la red de comparación con batman-adv, 120 con el medio en decibelios y
+380 con el enrutador estricto) y 3 repeticiones de la red emulada con
+batman-adv: 1310 corridas del simulador en total.
 
 Además del despliegue de referencia se usan cinco escenarios heredados del
 repositorio base (\texttt{base}, \texttt{colapso\_progresivo},
@@ -221,7 +225,9 @@ la prueba $t$ es menos sensible a ese supuesto.
 \section{Cómo se comprueba el simulador}
 \label{sec:verificacion}
 
-El simulador se comprueba de cuatro maneras:
+El simulador se comprueba de cinco maneras. Las cuatro primeras muestran que
+hace lo que se diseñó (verificación); solo la comparación con batman-adv mira si
+se parece a otra implementación del protocolo (validación):
 
 \begin{itemize}
 \item \textbf{Pruebas de simulación:} escenarios con un resultado esperado, que
@@ -231,6 +237,10 @@ escenario, se compara con la simulación (Sección~\ref{sec:res-verificacion}).
 \item \textbf{Repetibilidad:} la misma semilla y la misma configuración deben
 dar la misma corrida, también entre la terminal y la interfaz web y entre
 computadores distintos.
+\item \textbf{Comparación con batman-adv:} la misma red pequeña se corre en el
+simulador y con batman-adv, el módulo del núcleo de Linux, sobre interfaces
+emuladas, y se comparan las mismas medidas (prueba P12). Es la única de las cinco
+que contrasta el simulador con algo externo a él.
 \item \textbf{Comprobaciones automáticas del código:} un conjunto de
 verificaciones que se ejecuta con una orden y avisa si un cambio rompió algo
 (Anexo B).
@@ -250,9 +260,17 @@ de los escenarios en los que luego se compara, y eso favorece a ese modo. El
 despliegue de referencia se diseñó para tener puentes y bordes, de modo que no
 representa a un despliegue típico.
 
+\textbf{Repetibilidad no es validez.} Que dos computadores den las mismas
+tablas byte a byte prueba que el simulador es determinista, no que represente
+bien a una red inalámbrica: un modelo equivocado también se repite. Por eso la
+prueba P10 no se usa como argumento de validez; para eso están P12 a P14.
+
 \textbf{Generalización.} El modelo del medio es simple y simétrico, sin
 colisiones ni cambios en el tiempo, supuestos que la literatura ha mostrado
-optimistas~\cite{Kotz2004Assumptions}. Por ello, las magnitudes absolutas no se
+optimistas~\cite{Kotz2004Assumptions}. El modelo lineal, además, subestima la
+pérdida entre pisos frente a la medida en edificios
+reales~\cite{Seidel1992Multifloor} (Sección~\ref{sec:medio-db}); la prueba P13
+repite las pruebas principales con un modelo en decibelios. Por ello, las magnitudes absolutas no se
 trasladan a un despliegue físico, aunque las comparaciones relativas sí sirven
 para orientar hipótesis.
 

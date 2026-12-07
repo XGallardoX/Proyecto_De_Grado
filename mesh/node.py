@@ -187,11 +187,11 @@ class MeshNode:
                 # un OGM nuevo prueba que el origen está vivo (mismo
                 # criterio que la detección, que mira el last_seen)
                 self.fault_mgr.recover(msg['origin_id'], now)
-            if is_new and msg.get('ttl', 0) > 1:
+            if self.router.reenviar_ultimo and msg.get('ttl', 0) > 1:
                 fwd = dict(msg)
                 fwd['ttl']  = msg['ttl'] - 1
                 fwd['path'] = msg['path'] + [self.node_id]
-                fwd['tq']   = msg.get('tq',1.0) * self.router.link_quality(from_ip)
+                fwd['tq']   = self.router.tq_reenvio(msg.get('tq',1.0), from_ip)
                 try:
                     sf = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
                     sf.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)

@@ -32,8 +32,18 @@ class BatmanRouter:
     La tabla de rutas se actualiza eligiendo siempre la ruta con mayor TQ.
     Thread-safe.
     """
-    def __init__(self, node_id: int):
+    def __init__(self, node_id: int, estricto: bool = False):
         self.node_id = node_id
+        # estricto=True acerca el enrutador a batman-adv (B.A.T.M.A.N. IV):
+        # reenvía sólo la copia de un OGM que llega por el mejor vecino hacia
+        # su origen, descuenta HOP_PENALTY por salto al reenviar y borra las
+        # rutas sin OGM nuevos tras PURGE_TIMEOUT (ver reenviar_ultimo,
+        # tq_reenvio y purgar). Por defecto False: el comportamiento con el
+        # que salen los resultados del Cap. 6.
+        self.estricto = estricto
+        # tras cada receive_ogm: si esa copia se debe reenviar
+        self.reenviar_ultimo = False
+        self._reenviados: Dict[int, int] = {}
         self._lock   = threading.RLock()
         self.peers:     Dict[int, PeerInfo]   = {}
         self.routes:    Dict[int, RouteEntry] = {}
@@ -46,6 +56,10 @@ class BatmanRouter:
         self.log = logging.getLogger(f"Router[N{node_id}]")
 
     WINDOW = 16
+    # valores de batman-adv (net/batman-adv/main.h y mesh-interface.c):
+    # BATADV_PURGE_TIMEOUT = 200 s; hop_penalty = 30 sobre TQ máximo 255
+    PURGE_TIMEOUT = 200.0
+    HOP_PENALTY = 30 / 255
 
     def _window_update(self, key, seq: int):
         """Desliza la ventana de `key` con la secuencia `seq`: un 0 por
@@ -107,8 +121,23 @@ class BatmanRouter:
                 # el origen sigue vivo y alcanzable, aunque esta copia no
                 # llegó por el mejor vecino: la ruta se mantiene vigente
                 route.last_seen = now
-            if self.seen_ogms.get(origin, -1) >= seq: return False
+            if self.estricto:
+                # batman-adv (bat_iv_ogm.c): sólo se reenvía el OGM que
+                # llegó por el mejor siguiente salto hacia su origen, una
+                # vez por secuencia
+                actual = self.routes.get(origin)
+                self.reenviar_ultimo = (
+                    actual is not None and actual.via_ip == from_ip
+                    and self._reenviados.get(origin, -1) < seq)
+                if self.reenviar_ultimo:
+                    self._reenviados[origin] = seq
+            if self.seen_ogms.get(origin, -1) >= seq:
+                if not self.estricto:
+                    self.reenviar_ultimo = False
+                return False
             self.seen_ogms[origin] = seq
+            if not self.estricto:
+                self.reenviar_ultimo = True
             if origin not in self.peers:
                 self.peers[origin] = PeerInfo(node_id=origin, ip=from_ip, last_seen=now)
             p = self.peers[origin]
@@ -121,6 +150,28 @@ class BatmanRouter:
             p.survivors  = ogm.get('survivors',  [])
             p.in_alert   = False
             return True
+
+    def tq_reenvio(self, tq: float, from_ip: str) -> float:
+        """TQ que lleva la copia reenviada de un OGM que llegó con `tq`
+        por `from_ip`: por la calidad del enlace con ese vecino y, en modo
+        estricto, menos la penalización por salto de batman-adv."""
+        nuevo = tq * self.link_quality(from_ip)
+        if self.estricto:
+            nuevo *= 1.0 - self.HOP_PENALTY
+        return nuevo
+
+    def purgar(self, now: float) -> int:
+        """En modo estricto, borra las rutas cuyo origen no manda un OGM
+        nuevo hace más de PURGE_TIMEOUT (como batman-adv con los
+        originadores). Devuelve cuántas borró; sin modo estricto, 0."""
+        if not self.estricto:
+            return 0
+        with self._lock:
+            viejas = [d for d, r in self.routes.items()
+                      if now - r.last_seen > self.PURGE_TIMEOUT]
+            for d in viejas:
+                del self.routes[d]
+            return len(viejas)
 
     def next_hop(self, dest: int):
         """Decisión de reenvío de BATMAN hacia `dest`: (via_id, via_ip) del

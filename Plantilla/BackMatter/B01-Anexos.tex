@@ -26,6 +26,21 @@ venv/bin/python main.py --batch lotes/movilidad.json               # P6
 venv/bin/python main.py --batch lotes/movilidad_datos.json         # P7
 venv/bin/python main.py --batch lotes/robustez.json                # P8
 venv/bin/python main.py --batch lotes/generalidad.json             # P9
+venv/bin/python main.py --batch lotes/sensibilidad_medio.json      # P13
+venv/bin/python main.py --batch lotes/robustez_db.json             # P13
+venv/bin/python main.py --batch lotes/capitulo5_fallos_estricto.json  # P14
+venv/bin/python main.py --batch lotes/robustez_estricto.json       # P14
+venv/bin/python main.py --batch lotes/movilidad_datos_estricto.json   # P14
+\end{verbatim}
+
+La prueba P12 tiene dos partes. La emulación con batman-adv necesita Linux,
+permisos de administrador y el programa \texttt{batctl}; deja sus registros en
+\texttt{validacion/resultados\_batman\_adv/}. Después, el simulador corre la
+misma red y se escribe la tabla de la comparación:
+
+\begin{verbatim}
+sudo bash validacion/emular_batman_adv.sh 3     # P12, batman-adv
+venv/bin/python -m analysis.validacion_batman   # P12, simulador y tabla
 \end{verbatim}
 
 \subsection*{Generar tablas y figuras}
@@ -36,6 +51,7 @@ corre simulaciones.
 
 \begin{verbatim}
 venv/bin/python -m analysis.capitulo5
+venv/bin/python -m analysis.sensibilidad        # tablas de P13 y P14
 \end{verbatim}
 
 \subsection*{Observar una prueba en la interfaz}
@@ -59,7 +75,7 @@ El repositorio incluye una guía más amplia, con casos de uso y sus salidas esp
 
 \section*{Anexo B. Comprobaciones automáticas del código}
 
-Además de las pruebas de simulación, el repositorio incluye 397 comprobaciones automáticas escritas
+Además de las pruebas de simulación, el repositorio incluye 407 comprobaciones automáticas escritas
 con el módulo \texttt{unittest} de Python~\cite{Python}. Cada una ejecuta una parte pequeña del
 programa y compara el resultado con el valor correcto; por ejemplo, que un OGM perdido baje el TQ,
 que un enlace sin pérdidas lo mantenga en 1.0, o que una caída programada dé lo mismo que la misma
@@ -70,7 +86,7 @@ ya funcionaba. La Tabla~\ref{tab:pruebas} muestra cómo se reparten. Se ejecutan
 venv/bin/python -m unittest discover -s tests
 \end{verbatim}
 
-Las 397 pasan; en Linux se omite una, que necesita un componente de macOS.
+Las 407 pasan; en Linux se omite una, que necesita un componente de macOS.
 
 \begin{table}[htbp!]
     \centering
@@ -101,7 +117,9 @@ Las 397 pasan; en Linux se omite una, que necesita un componente de macOS.
         \hline
         Interfaz web & 101 \\
         \hline
-        \textbf{Total} & \textbf{397} \\
+        Medio en decibelios, medio por tabla y enrutador estricto & 10 \\
+        \hline
+        \textbf{Total} & \textbf{407} \\
         \hline
     \end{tabular}
 \end{table}

@@ -32,12 +32,17 @@ los paquetes, UDP 0.772 e ICMP 0.646, y TCP necesitó cerca de 2.6 veces las
 transmisiones de UDP. La inundación entregó más que B.A.T.M.A.N. en campo
 abierto, con cerca del doble de transmisiones, pero mucho menos en el edificio
 (0.465 contra 0.811). Las tablas de resultados se reprodujeron byte a byte en dos
-máquinas. El simulador no se validó contra equipos físicos ni contra el módulo
-batman-adv, y su modelo del medio es simple: los resultados describen esta
-implementación bajo este medio. Esos frentes quedan como trabajo futuro.
+máquinas, lo que muestra determinismo, no validez. Para acercarse a la validez se
+añadieron tres pruebas: en una red emulada de cinco nodos con batman-adv, el módulo del núcleo de Linux, el simulador eligió las mismas rutas, tardó lo mismo en cambiar de ruta tras una caída (25 a 31~s frente a 24~s) y se comportó igual ante la caída de un puente, aunque formó la malla antes; con un modelo del medio en decibelios, con la
+atenuación por piso de Seidel y Rappaport, y con un enrutador que reenvía como
+batman-adv, las conclusiones sobre la cobertura y los fallos dirigidos se
+mantienen y los bucles se reducen a menos de la mitad. Los Gateway se interpretan
+como un sistema multiagente con reglas locales diseñadas, sin aprendizaje
+automático. Falta validar el simulador con equipos de radio.
 
 \textbf{Palabras clave}: redes descentralizadas, simulación, B.A.T.M.A.N., redes
-malladas, cobertura, adaptabilidad, movilidad descentralizada, reproducibilidad.
+malladas, cobertura, adaptabilidad, movilidad descentralizada, sistemas
+multiagente, reproducibilidad.
 
 % Resumen en inglés
 \newpage
@@ -72,10 +77,14 @@ falling to 0.922. Under the same traffic, TCP delivered 0.924 of the packets, UD
 0.772 and ICMP 0.646, and TCP needed about 2.6 times the transmissions of UDP.
 Flooding delivered more than B.A.T.M.A.N. in open terrain, with about twice the
 transmissions, but far less in the building (0.465 against 0.811). Result tables
-were reproduced byte for byte on two machines. The simulator was not validated
-against physical devices or the batman-adv module, and its medium model is
-simple: the results describe this implementation under this medium. Those fronts
-remain as future work.
+were reproduced byte for byte on two machines, which shows determinism, not
+validity. Three further tests address validity: in a five-node emulated network running batman-adv, the Linux kernel module, the simulator chose the same routes, took about as long to reroute after a failure (25--31~s against 24~s) and behaved alike when a bridge failed, although it built the mesh sooner; with a decibel-based
+medium model using Seidel and Rappaport's floor attenuation, and with a router
+that forwards like batman-adv, the conclusions on coverage and targeted failures
+hold and routing loops drop by more than half. Gateways are interpreted as a
+multi-agent system with hand-designed local rules, without machine learning.
+Validation with radio hardware remains to be done.
 
 \textbf{Keywords}: decentralized networks, simulation, B.A.T.M.A.N., mesh networks,
-coverage, adaptability, decentralized mobility, reproducibility.
+coverage, adaptability, decentralized mobility, multi-agent systems,
+reproducibility.

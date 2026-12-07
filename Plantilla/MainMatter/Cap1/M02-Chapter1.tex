@@ -83,11 +83,14 @@ En lo \textbf{académico}, la interfaz permite ver lo que un nodo cree, su tabla
 de rutas y los mensajes con los que se propaga esa información, lo que convierte
 a la herramienta en un recurso para enseñar cómo funcionan estas redes. Además,
 las reglas locales de movimiento relacionan este trabajo con la inteligencia
-artificial: los Gateway son agentes que, sin coordinación central y con
-información parcial, producen un comportamiento colectivo, como en los métodos de
+artificial distribuida: los Gateway forman un sistema multiagente, en el que
+cada uno percibe solo a sus vecinos, decide por su cuenta y, sin coordinación
+central, entre todos producen un comportamiento
+colectivo~\cite{Wooldridge1995Agents,Stone2000Multiagent}, como en los métodos de
 despliegue autónomo~\cite{Howard2002PotentialFields,Poduri2004ConstrainedCoverage}.
-Esto deja un entorno de pruebas para aprender esas reglas
-(Sección~\ref{sec:recomendaciones}).
+Esas reglas se diseñaron a mano: el trabajo no implementa aprendizaje automático.
+Lo que sí deja es un entorno repetible en el que, más adelante, los Gateway
+podrían aprender su regla (Sección~\ref{sec:recomendaciones}).
 
 \section{Objetivos}
 \label{sec:objetivos}

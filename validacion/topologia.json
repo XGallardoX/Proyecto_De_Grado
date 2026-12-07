@@ -1,0 +1,9 @@
+{
+  "descripcion": "Rombo con un puente para comparar el simulador con batman-adv (prueba P12). Los nodos 2 y 3 son caminos redundantes entre 1 y 4; el 4 es el unico puente hacia el 5. El camino por 2 es mejor (enlaces de 0.95) que el camino por 3 (0.8), asi que la ruta de 1 a 5 pasa por 2 hasta que 2 cae.",
+  "nodos": [1, 2, 3, 4, 5],
+  "enlaces": [[1, 2, 0.95], [2, 4, 0.95], [1, 3, 0.8], [3, 4, 0.8], [4, 5, 0.95]],
+  "eventos": [["fail", 2, 60], ["recover", 2, 100], ["fail", 4, 140], ["recover", 4, 180]],
+  "duracion": 240,
+  "ping": {"origen": 1, "destino": 5, "cada": 0.5},
+  "intervalo_ogm_s": 4
+}

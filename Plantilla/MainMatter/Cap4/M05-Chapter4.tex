@@ -228,6 +228,80 @@ modelo de dos dimensiones con pisos, no una propagación en tres dimensiones.
     \end{tabular}
 \end{table}
 
+\subsubsection*{El medio expresado en decibelios}
+\label{sec:medio-db}
+
+La propagación dentro de edificios se suele describir con pérdidas en
+decibelios (dB) y no con una probabilidad que baja en línea recta. Por eso el
+simulador tiene un segundo modelo del medio (\texttt{modelo\_medio =
+log\_distancia}), con la forma que usan Seidel y Rappaport para edificios de
+varios pisos~\cite{Seidel1992Multifloor}. La pérdida de trayecto es
+\begin{equation}
+PL(d,\Delta f) = PL(d_0) + 10\, n \log_{10}\!\left(\frac{d}{d_0}\right) + \mathit{FAF}(\Delta f)
+\label{eq:pl-db}
+\end{equation}
+donde:
+\begin{itemize}
+\item $PL$ es la pérdida de trayecto, en dB: cuánto se debilita la señal entre
+el emisor y el receptor;
+\item $d_0$ es una distancia de referencia (1~m) y $PL(d_0)$ la pérdida a esa
+distancia;
+\item $n$ es el exponente de pérdida: cuánto más rápido que en el espacio
+libre ($n=2$) se debilita la señal con la distancia;
+\item $\mathit{FAF}(\Delta f)$ es el factor de atenuación por piso, en dB: lo que
+se pierde por atravesar $\Delta f$ pisos;
+\item $d$ y $\Delta f$ son, como antes, la distancia y los pisos de diferencia.
+\end{itemize}
+
+El mensaje llega si la potencia recibida supera la sensibilidad del receptor.
+Como la potencia recibida varía alrededor de su valor medio (por obstáculos y
+reflexiones, lo que se llama sombreado), la probabilidad de recibir es
+\begin{equation}
+r_{\mathrm{dB}}(d,\Delta f) = (1 - p_0)\; \Phi\!\left(\frac{M(d,\Delta f)}{\sigma}\right),
+\qquad
+M(d,\Delta f) = 10\, n \log_{10}\!\left(\frac{R}{d}\right) - \mathit{FAF}(\Delta f)
+\label{eq:fiabilidad-db}
+\end{equation}
+donde:
+\begin{itemize}
+\item $r_{\mathrm{dB}}$ es la fiabilidad del enlace con este modelo;
+\item $M$ es el margen, en dB: cuánto supera la potencia recibida media a la
+sensibilidad; si es positivo, el mensaje llega más de la mitad de las veces;
+\item $\sigma$ es la desviación del sombreado, en dB;
+\item $\Phi$ es la función de distribución de la normal estándar: convierte el
+margen, medido en desviaciones, en una probabilidad;
+\item $R$ es ahora el \textit{alcance mediano}: la distancia a la que, en un
+mismo piso, el margen es 0~dB y la mitad de los mensajes llega. Fijar el
+presupuesto del enlace (potencia transmitida menos sensibilidad) de esa forma
+deja el alcance en un mismo piso igual al del modelo lineal, de modo que la
+comparación mide sobre todo el efecto de los pisos;
+\item $p_0$ es la pérdida base, como en la Ecuación~(\ref{eq:fiabilidad}).
+\end{itemize}
+Un enlace con $r_{\mathrm{dB}} < 0.05$ se considera inexistente (fiabilidad 0).
+
+Los valores son $\mathit{FAF}(1) = 12.9$~dB y $\mathit{FAF}(2) = 18.7$~dB, medidos
+por Seidel y Rappaport en uno de los edificios de oficinas que
+estudiaron~\cite{Seidel1992Multifloor}; $n = 3$ y $\sigma = 6$~dB son supuestos de
+este trabajo, dentro de lo habitual en interiores, y no una calibración.
+
+La comparación deja ver una debilidad del modelo lineal. Multiplicar la
+fiabilidad por $a_f = 0.8$ por cada piso equivale a perder apenas unos 1.5~dB en
+un enlace de fiabilidad media: más de ocho veces menos que lo medido en edificios
+reales. La Tabla~\ref{tab:medio-enlaces} lo muestra para el despliegue de
+referencia: con el medio en dB, todos los enlaces entre Gateway de pisos
+distintos desaparecen. Con el factor medido, un enlace entre pisos solo
+funciona si los dos nodos están a pocos metros, uno a cada lado de la losa. Qué
+pasa con los resultados al cambiar de modelo es la prueba P13
+(Sección~\ref{sec:res-medio-db}).
+
+\begin{table}[htbp!]
+    \centering
+    \caption{Fiabilidad de los enlaces entre Gateway del despliegue de referencia con el modelo lineal y con el modelo en decibelios; $d$ es la distancia y $\Delta f$ los pisos de diferencia. Con el modelo en dB desaparecen todos los enlaces entre pisos}
+    \label{tab:medio-enlaces}
+    \small
+    \input{MainMatter/Cap5/tablas/medio_enlaces}
+\end{table}
+
 \subsection{Envío de paquetes de datos}
 \label{sec:plano-datos}
 
@@ -317,12 +391,42 @@ varios segundos, el Gateway supone que el vecino pudo haberse movido y solo
 considera seguro un enlace si lo es en el peor caso. La
 Figura~\ref{fig:fuerzas} muestra el movimiento descentralizado en la interfaz.
 
-Los umbrales se eligieron probando combinaciones sobre cuatro escenarios, con 5
-semillas. Esa búsqueda dejó dos aprendizajes. Sin la regla de expansión, los
+Los umbrales se eligieron a mano, probando combinaciones sobre cuatro
+escenarios, con 5 semillas. Esa búsqueda no es un entrenamiento: los Gateway no
+ajustan nada mientras funcionan, y la regla con la que terminan es la misma con
+la que empiezan. La búsqueda dejó dos lecciones. Sin la regla de expansión, los
 Gateway que arrancan juntos y no oyen a nadie se quedan quietos: en el escenario
 \texttt{base} la cobertura era de 0.23. Y recordar a los vecinos por más tiempo
 empeoraba las particiones, porque las posiciones viejas engañan más de lo que
 ayudan.
+
+\subsubsection*{Los Gateway como sistema multiagente}
+\label{sec:gateway-agentes}
+
+Con el movimiento descentralizado, cada Gateway es un agente en el sentido de
+la Sección~\ref{sec:multiagente}~\cite{Wooldridge1995Agents}, y la malla
+completa es un sistema multiagente:
+
+\begin{itemize}
+\item \textbf{Percibe} su entorno solo a través de los \textit{beacons} que
+oye: la posición y el tipo de sus vecinos, con unos segundos de retraso. No ve
+el mapa, ni a los nodos lejanos, ni lo que deciden los demás.
+\item \textbf{Decide} por su cuenta, en cada paso, con las cuatro reglas y la
+regla de seguridad. Nadie le da órdenes.
+\item \textbf{Actúa} moviéndose, lo que cambia lo que perciben sus vecinos en
+el paso siguiente: así se relacionan los agentes, sin mensajes de coordinación.
+\end{itemize}
+
+El comportamiento colectivo, que la malla se estire para cubrir a los usuarios
+sin partirse, no está escrito en ninguna regla: aparece de las decisiones
+locales, como la bandada de Reynolds~\cite{Reynolds1987Flocks} o los enjambres
+de robots~\cite{Brambilla2013Swarm}. Por eso el trabajo pertenece a la
+inteligencia artificial distribuida. No es aprendizaje automático: las reglas
+son fijas y no hay un proceso de entrenamiento ni de aprendizaje en ninguna
+parte del simulador~\cite{Stone2000Multiagent}. Que los Gateway aprendan su
+regla queda como recomendación (Sección~\ref{sec:recomendaciones}). Los modos
+\textit{seguir} y \textit{repartir}, que miran las posiciones de todos, no son
+un sistema multiagente en este sentido: son un control centralizado.
 
 \subsection{Medir lo que cree cada nodo}
 \label{sec:metricas-descentralizacion}
@@ -628,6 +732,28 @@ al nodo de origen cuando pasa un tiempo sin oírlo.
 secuencia; un arranque desde cero queda fuera del modelo.
 \end{itemize}
 
+Para medir cuánto pesan las dos primeras diferencias, \texttt{BatmanRouter}
+tiene una \textit{variante estricta} (parámetro \texttt{batman\_estricto}),
+escrita a partir del código fuente de batman-adv en el núcleo de
+Linux~\cite{OpenMesh2024Batmanadv}:
+
+\begin{itemize}
+\item reenvía un OGM solo si llegó por el mejor vecino hacia su origen, y una
+sola vez por número de secuencia, como hace batman-adv con B.A.T.M.A.N.~IV;
+\item al reenviar, descuenta una penalización por salto de $30/255$ del TQ,
+el valor por defecto de batman-adv;
+\item borra una ruta si su origen pasa 200~s sin enviar un OGM nuevo, que es
+el tiempo de purga de batman-adv.
+\end{itemize}
+
+La variante no está activa por defecto: todas las cifras de las pruebas P1 a
+P11 salen de la implementación sin cambios, que es la que usa el nodo de red.
+La prueba P14 compara las dos (Sección~\ref{sec:res-estricto}), y la prueba P12
+compara ambas con batman-adv (Sección~\ref{sec:res-validacion}). Quedan otras
+diferencias que la variante no cubre: batman-adv mide la calidad del enlace en
+los dos sentidos y con una ventana de 64 mensajes (aquí, en un sentido y con
+16), y envía un OGM por segundo (aquí, cada 4~s).
+
 Durante el desarrollo se corrigieron además tres defectos que afectaban a las
 conclusiones: el TQ valía siempre 1.0 porque nunca se registraban los OGM
 perdidos, la primera copia de cada mensaje ganaba la ruta sin mirar el TQ, y
@@ -643,7 +769,10 @@ compara con lo que el simulador produce. La Tabla~\ref{tab:experimentos} las
 presenta. Las pruebas P1 a P3 comprueban funciones básicas con una corrida que
 se puede observar en la interfaz; las pruebas P4 a P9 comparan configuraciones
 con 10 semillas cada una (30 en P7, P8 y P9), y las pruebas P10 y P11 comprueban propiedades de la
-herramienta. Los resultados están en el Capítulo~\ref{cap:resultados}.
+herramienta. Las pruebas P12 a P14 se añadieron para responder a la revisión del
+trabajo: P12 compara el simulador con batman-adv, y P13 y P14 repiten las
+pruebas principales con un modelo del medio en decibelios y con un enrutador
+más cercano al protocolo de referencia. Los resultados están en el Capítulo~\ref{cap:resultados}.
 
 {\footnotesize
 \begin{longtable}{|p{0.6cm}|p{2.6cm}|p{4.5cm}|p{5.3cm}|}
@@ -677,6 +806,12 @@ herramienta. Los resultados están en el Capítulo~\ref{cap:resultados}.
     P10 & Repetibilidad & Comprobar que la misma semilla da la misma corrida, también en otro computador & Las tablas de resultados salen idénticas \\
     \hline
     P11 & Tamaño de la red & Medir hasta cuántos nodos es práctico el simulador & El tiempo de cálculo crece con el número de nodos (Tabla~\ref{tab:escala}) \\
+    \hline
+    P12 & Comparación con batman-adv & Validación externa: correr la misma red de 5 nodos con batman-adv y con el simulador y comparar conectividad, recuperación de rutas, entrega y caída de un puente (\texttt{validacion/}) & Los dos forman la malla, eligen el mismo camino, cambian de ruta cuando cae el redundante y quedan sin entrega mientras el puente está caído; los tiempos pueden diferir \\
+    \hline
+    P13 & Medio en decibelios & Repetir P4 y P8 con el modelo del medio en dB (lotes \texttt{sensibilidad\_medio} y \texttt{robustez\_db}) & Las conclusiones de P4 y P8 se mantienen; las métricas del protocolo pueden cambiar \\
+    \hline
+    P14 & Enrutador estricto & Repetir P4, P7 y P8 con la variante del enrutador más cercana a batman-adv (lotes \texttt{*\_estricto}) & Menos bucles; las conclusiones de P4, P7 y P8 se mantienen \\
     \hline
 \end{longtable}
 }

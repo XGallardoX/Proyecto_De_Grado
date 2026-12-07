@@ -1,6 +1,6 @@
 # Documento oficial del proyecto
 
-Fecha: 2026-11-22. **Este es el archivo oficial**: si otro documento de
+Fecha: 2026-12-07. **Este es el archivo oficial**: si otro documento de
 `contexto/` o `docs/` dice algo distinto sobre el estado del proyecto,
 manda este. Los demás quedan como historia y detalle (ver el final).
 
@@ -44,6 +44,43 @@ leer sin instalar LaTeX: `Plantilla/documento_actual.pdf`.
 Ojo con los números: los nombres de carpeta no coinciden con el capítulo
 impreso. Lo que el código y los documentos viejos llaman "Capítulo 5" es el
 **Capítulo 6** del PDF. Dentro del texto se usan siempre `\ref`.
+
+## Correcciones del tutor del 2026-12-07 (aplicadas el mismo día)
+
+El tutor pidió cuatro cambios antes de la sustentación (jueves 10 de diciembre,
+hacia las 9:00). Todos quedaron en el documento (99 páginas, 67 referencias) y
+en `Plantilla/documento_actual.pdf`. Ninguno cambia las cifras de P1 a P11: lo
+nuevo son opciones que por defecto están apagadas y tres pruebas nuevas.
+
+1. **Medio en dB** (`modelo_medio=log_distancia`, `sim/radio.py`): pérdida
+   log-distancia con FAF de Seidel y Rappaport (12.9 dB un piso, 18.7 dos;
+   el de dos pisos sale de una tabla secundaria que cita el artículo), n = 3 y
+   σ = 6 dB supuestos, alcance mediano = R. Hallazgo: el ×0.8 por piso equivale
+   a unos 1.5 dB; con el FAF medido desaparecen todos los enlaces entre Gateway
+   de pisos distintos. **P13**: despliegue `escenarios/fallos_db/` con los
+   mismos papeles; lo físico sale igual (90 s, 1.000, 0.938, 0.736), dirigidos
+   −0.085 de entrega (IC 0.057–0.114); el protocolo empeora (radio 0.43).
+2. **Validación externa, P12**: rombo de 5 nodos con puente
+   (`validacion/topologia.json`), batman-adv 2025.5 en netns con netem
+   (`validacion/emular_batman_adv.sh`, necesita sudo; 3 repeticiones del
+   2026-12-07 en `validacion/resultados_batman_adv/`) frente al simulador con
+   medio `tabla` y sin reintentos (`analysis/validacion_batman.py`). Mismo
+   camino; cambio de ruta tras caer 2: 24.1 s batman-adv, 31.1/25.2 s
+   simulador; sin entrega con el puente caído y ruta vieja en los dos;
+   arranque 28 s frente a 6 s.
+3. **Enrutador estricto, P14** (`batman_estricto=1`, `mesh/router.py`): reenvío
+   solo desde el mejor vecino, penalización 30/255, purga a 200 s (valores del
+   código de batman-adv). Bucles de 1.3 % a 0.5 %; P4 y P8 iguales; P7 solo en
+   `denso` (en `base` deja de ser concluyente); reconvergencia más lenta.
+4. **IA**: sección "Sistemas multiagente e inteligencia artificial
+   distribuida" (Cap. 3) y "Los Gateway como sistema multiagente" (Cap. 5);
+   explícito que no hay aprendizaje automático. Referencias nuevas verificadas
+   en Crossref: Wooldridge y Jennings 1995, Reynolds 1987, Stone y Veloso 2000,
+   Brambilla et al. 2013.
+
+También: P10 aclara que repetibilidad no es validez; 1310 corridas del
+simulador en total; 407 comprobaciones automáticas. Tablas nuevas generadas
+por `analysis.sensibilidad` y `analysis.validacion_batman`.
 
 ## Correcciones del tutor (2026-11-13)
 

@@ -1,10 +1,72 @@
+import math
 import random
+
+# Modelos del medio (clave "modelo_medio" de cfg):
+#   lineal        -> la fiabilidad baja en línea recta con la distancia y se
+#                    multiplica por floor_atten por piso (el de siempre, por
+#                    defecto; con él salen todos los resultados del Cap. 6);
+#   log_distancia -> pérdida en decibelios con exponente de trayecto y factor
+#                    de atenuación por piso (FAF) de Seidel y Rappaport
+#                    (1992); ver fiabilidad_db();
+#   tabla         -> cada enlace con una fiabilidad fija (clave "enlaces":
+#                    [[a, b, r], ...]); sólo para comparar contra batman-adv
+#                    con la misma topología (analysis/validacion_batman.py).
+MODELOS_MEDIO = ("lineal", "log_distancia", "tabla")
+
+# Valores por defecto del modelo en dB. FAF: Seidel y Rappaport (1992),
+# edificio de oficinas 1, a 914 MHz: 12.9 dB a través de un piso y 18.7 dB a
+# través de dos. El exponente de 3.0 y la desviación de 6 dB son supuestos
+# del experimento (declarados en la tesis), no una calibración.
+DB_DEFECTO = {"exponente_n": 3.0, "faf1_db": 12.9, "faf2_db": 18.7,
+              "faf_extra_db": 5.7, "sombra_db": 6.0, "p_min": 0.05}
+
+
+def _phi(z):
+    """Función de distribución de la normal estándar."""
+    return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+
+
+def faf_db(df, cfg):
+    """Factor de atenuación por piso (dB) para `df` pisos de diferencia."""
+    if df <= 0:
+        return 0.0
+    f1 = cfg.get('faf1_db', DB_DEFECTO['faf1_db'])
+    f2 = cfg.get('faf2_db', DB_DEFECTO['faf2_db'])
+    extra = cfg.get('faf_extra_db', DB_DEFECTO['faf_extra_db'])
+    return f1 if df == 1 else f2 + extra * (df - 2)
+
+
+def margen_db(d, df, cfg):
+    """Margen (dB) de la potencia recibida sobre la sensibilidad.
+
+    PL(d) = PL(d0) + 10·n·log10(d/d0) + FAF(Δf). El presupuesto del enlace
+    (potencia transmitida menos sensibilidad) se fija para que en un mismo
+    piso el margen sea 0 dB justo a la distancia `rango_comm`: así el
+    alcance mediano coincide con el del modelo lineal y la comparación aísla
+    la forma de la curva y la pérdida entre pisos. Entonces
+    M = 10·n·log10(R/d) − FAF(Δf)."""
+    n = cfg.get('exponente_n', DB_DEFECTO['exponente_n'])
+    d = max(d, 0.5)
+    return 10.0 * n * math.log10(cfg['rango_comm'] / d) - faf_db(df, cfg)
+
+
+def fiabilidad_db(d, df, cfg):
+    """Probabilidad de recepción del modelo en dB: la potencia recibida
+    varía alrededor de su media con desviación `sombra_db` (sombreado
+    log-normal), así que P = (1 − p₀)·Φ(M/σ). Por debajo de `p_min` el
+    enlace no existe (0), para no tener enlaces de alcance infinito."""
+    sigma = cfg.get('sombra_db', DB_DEFECTO['sombra_db'])
+    p = (1.0 - cfg.get('perdida_base', 0.0)) * _phi(margen_db(d, df, cfg) / sigma)
+    return p if p >= cfg.get('p_min', DB_DEFECTO['p_min']) else 0.0
 
 
 def fiabilidad(d, df, cfg):
     """Probabilidad de entrega entre dos puntos a distancia `d` (m) y con
     `df` pisos de diferencia, según el modelo del medio de `cfg`
-    (rango_comm, falloff, perdida_base, floor_atten). 0 fuera de rango."""
+    (rango_comm, falloff, perdida_base, floor_atten). 0 fuera de rango.
+    Con modelo_medio="log_distancia", la del modelo en dB."""
+    if cfg.get('modelo_medio', 'lineal') == 'log_distancia':
+        return fiabilidad_db(d, df, cfg)
     rango = cfg['rango_comm']
     if d > rango:
         return 0.0
@@ -45,7 +107,20 @@ class RadioMedium:
 
     def reliability(self, a, b):
         """Probabilidad de que un paquete de a llegue a b (0 si fuera de rango)."""
+        if self.cfg.get('modelo_medio', 'lineal') == 'tabla':
+            return self._tabla().get((a.id, b.id), 0.0)
         return fiabilidad(a.dist_to(b), abs(a.piso - b.piso), self.cfg)
+
+    def _tabla(self):
+        """{(a, b): r} simétrico a partir de cfg["enlaces"] ([[a, b, r]])."""
+        enlaces = self.cfg.get('enlaces') or []
+        clave = id(enlaces)
+        if getattr(self, '_tabla_clave', None) != clave:
+            t = {}
+            for a, b, r in enlaces:
+                t[(int(a), int(b))] = t[(int(b), int(a))] = float(r)
+            self._tabla_cache, self._tabla_clave = t, clave
+        return self._tabla_cache
 
     def broadcast(self, sender, msg, visual_color=None):
         """

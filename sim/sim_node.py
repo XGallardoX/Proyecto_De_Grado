@@ -122,6 +122,10 @@ class SimNode:
             self.sim.log(f"{self.label} se quedó sin batería", "error")
             return
 
+        # variante estricta del enrutador (más cercana a batman-adv); se
+        # lee en cada paso porque se puede cambiar en vivo
+        self.router.estricto = bool(self.sim.cfg.get('batman_estricto', 0))
+        self.router.purgar(now)
         self._drain_inbox(now)
 
         if now - self.t_beacon >= self.sim.cfg['beacon_cada']:
@@ -197,12 +201,12 @@ class SimNode:
                     # last_seen que refrescan los OGM). Sin esto, un
                     # Gateway a varios saltos quedaba caído para siempre.
                     self._recuperar(msg['origin_id'], now)
-                if is_new and msg.get('ttl', 0) > 1:
+                if self.router.reenviar_ultimo and msg.get('ttl', 0) > 1:
                     fwd = dict(msg)
                     fwd['ttl'] = msg['ttl'] - 1
                     fwd['path'] = msg['path'] + [self.id]
-                    fwd['tq'] = msg.get('tq', 1.0) * \
-                        self.router.link_quality(from_ip)
+                    fwd['tq'] = self.router.tq_reenvio(msg.get('tq', 1.0),
+                                                       from_ip)
                     self.sim.medium.broadcast(self, fwd, self.sim.C_OGM)
                 for aid in msg.get('alerts', []):
                     self.router.mark_alert(aid)

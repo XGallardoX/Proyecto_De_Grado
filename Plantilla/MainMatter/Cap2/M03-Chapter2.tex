@@ -308,6 +308,38 @@ cada nodo reenvía lo que recibe, es el protocolo de difusión más simple y la
 comparación natural para un protocolo de rutas, pero se sabe que sus reenvíos
 repetidos pueden saturar el medio~\cite{Ni1999BroadcastStorm}.
 
+\section{Sistemas multiagente e inteligencia artificial distribuida}
+\label{sec:multiagente}
+
+En inteligencia artificial, un \textit{agente} es un sistema que percibe su
+entorno y actúa sobre él de forma autónoma, es decir, sin que otro le diga qué
+hacer en cada momento. Wooldridge y Jennings le piden además tres cosas: que
+reaccione a lo que cambia a su alrededor, que pueda tomar la iniciativa para
+cumplir sus metas y que se relacione con otros
+agentes~\cite{Wooldridge1995Agents}. Cuando varios agentes comparten un entorno,
+cada uno con una visión parcial y sin un control central, se habla de un
+\textit{sistema multiagente}, que es el objeto de la inteligencia artificial
+distribuida~\cite{Stone2000Multiagent}.
+
+Un caso conocido es el de Reynolds, que reprodujo el vuelo de una bandada con
+tres reglas locales para cada ave: no chocar con las vecinas, ir en la misma
+dirección que ellas y mantenerse cerca del grupo. Ninguna ave conoce la forma de
+la bandada; la bandada aparece de las decisiones
+locales~\cite{Reynolds1987Flocks}. La robótica de enjambres sigue la misma idea:
+muchos robots sencillos, cada uno con sensores y comunicación de corto alcance,
+producen un comportamiento colectivo útil, como cubrir un área o mantenerse
+conectados, sin que ninguno tenga el mapa completo~\cite{Brambilla2013Swarm}.
+Los métodos de fuerzas virtuales de la sección anterior son de esta familia.
+
+Conviene distinguir dos cosas que a veces se confunden. Un sistema multiagente
+puede funcionar con reglas fijas que alguien diseñó, como las de Reynolds, o
+puede incluir agentes que \textit{aprenden} su regla a partir de la experiencia,
+que es el campo del aprendizaje automático multiagente~\cite{Stone2000Multiagent}.
+Lo primero es inteligencia artificial distribuida aunque no haya entrenamiento;
+lo segundo exige un proceso de aprendizaje. Este trabajo está en el primer
+caso: las reglas de movimiento de los Gateway (Sección~\ref{sec:gateway-agentes})
+se diseñaron a mano y no se entrenan.
+
 \section{Brecha identificada}
 \label{sec:brecha}
 

@@ -54,7 +54,8 @@ MOVILIDADES_USUARIOS = ("quietos", "random_waypoint", "grupos")
 #     battery_drain_nodo; SimNode._make_ogm -> ttl;
 #   SimNode.move -> move_speed, movilidad, movilidad_usuarios,
 #     velocidad_usuarios; PlanoDatos.enviar -> protocolo_datos,
-#     tipo_paquete.
+#     tipo_paquete; RadioMedium.reliability -> modelo_medio, exponente_n,
+#     faf1_db, faf2_db, sombra_db; SimNode.tick -> batman_estricto.
 # (tipo, mínimo, máximo) o (str, opciones).
 PARAMETROS = {
     "rango_comm": (float, 4.0, 60.0),
@@ -73,6 +74,14 @@ PARAMETROS = {
     "velocidad_usuarios": (float, 0.0, 2.0),
     "protocolo_datos": (str, PROTOCOLOS_DATOS),
     "tipo_paquete": (str, TIPOS_PAQUETE),
+    # modelo del medio (sim/radio.py) y sus parámetros en dB
+    "modelo_medio": (str, ("lineal", "log_distancia", "tabla")),
+    "exponente_n": (float, 1.5, 6.0),
+    "faf1_db": (float, 0.0, 40.0),
+    "faf2_db": (float, 0.0, 60.0),
+    "sombra_db": (float, 0.5, 20.0),
+    # 1 = enrutador estricto, más cercano a batman-adv (mesh/router.py)
+    "batman_estricto": (int, 0, 1),
 }
 
 

@@ -311,9 +311,183 @@ se comprobó que la interfaz web produce la misma serie de métricas que la
 terminal con la misma semilla. La prueba se cumple: los resultados no solo son
 parecidos, son exactamente los mismos (requerimiento R6).
 
+Conviene no leer en P10 más de lo que dice. La repetibilidad no es validez: que
+dos computadores den exactamente las mismas tablas demuestra que el simulador es
+determinista con la misma configuración y la misma semilla, pero no que esas
+tablas representen bien a una red inalámbrica real. Un modelo equivocado
+también se repite byte a byte. La validez se aborda por otro camino: la
+comparación con batman-adv (P12) y la repetición de las pruebas principales con
+un medio más realista (P13) y con un enrutador más cercano al protocolo (P14),
+en las secciones siguientes.
+
 \textbf{P11, tamaño de la red.} La Tabla~\ref{tab:escala} muestra que el
 simulador corre más rápido que el tiempo real hasta unas decenas de nodos y más
 lento a partir de unos 100 nodos juntos. Ese es su rango de uso.
+
+\section{Comparación con batman-adv (prueba P12)}
+\label{sec:res-validacion}
+
+La prueba compara el simulador con batman-adv~\cite{OpenMesh2024Batmanadv},
+la implementación de B.A.T.M.A.N. en el núcleo de Linux (versión 2025.5), con la
+misma red. Se eligió una red pequeña para poder controlarla del todo: cinco
+nodos en forma de rombo con un puente (definida en \texttt{validacion/topologia.json}). Los nodos 2 y 3 son dos caminos entre 1 y 4;
+el camino por 2 es mejor (enlaces de fiabilidad 0.95) que el camino por 3 (0.8),
+y el nodo 4 es el único puente hacia el 5, con un enlace de 0.95. El nodo 2 cae
+a los 60~s y vuelve a los 100~s; el puente cae a los 140~s y vuelve a los
+180~s. Durante los 240~s, el nodo 1 envía un eco ICMP al nodo 5 cada medio
+segundo.
+
+\textbf{Con batman-adv.} Cada nodo es un espacio de red aislado de Linux
+(\textit{network namespace}) con su interfaz \texttt{bat0}; cada enlace es un par
+de interfaces virtuales con una pérdida aleatoria fijada con \texttt{netem}
+igual a uno menos la fiabilidad del enlace, en cada sentido. Un nodo ``cae''
+cuando sus enlaces pierden el 100~\% de los mensajes, como un radio que se
+apaga: sus vecinos no reciben ningún aviso. El periodo de los OGM se fijó en
+4~s, el mismo del simulador. El guion es
+\texttt{validacion/emular\_batman\_adv.sh} y se corrieron 3 repeticiones.
+
+\textbf{Con el simulador.} El medio usa una tabla con la fiabilidad de cada
+enlace (\texttt{modelo\_medio = tabla}), la misma de la emulación. Para que la
+comparación sea justa, los paquetes de datos no tienen reintentos por salto,
+porque las interfaces emuladas tampoco los tienen. Se corrieron 10 semillas con
+el enrutador por defecto y 10 con la variante estricta
+(\texttt{analysis/validacion\_batman.py}).
+
+La Tabla~\ref{tab:validacion} compara las mismas medidas en los tres casos.
+
+\begin{table}[htbp!]
+    \centering
+    \caption{Prueba P12: la misma red de cinco nodos en el simulador (10 semillas, con el enrutador por defecto y con el estricto) y con batman-adv (3 repeticiones). Media $\pm$ desviación estándar; para el siguiente salto y la ruta vieja, el valor más frecuente y en cuántas corridas}
+    \label{tab:validacion}
+    \scriptsize
+    \input{MainMatter/Cap5/tablas/validacion}
+\end{table}
+
+Los dos coinciden en lo cualitativo y en casi todas las magnitudes:
+
+\begin{itemize}
+\item \textbf{Elección de ruta.} En todas las corridas, el nodo 1 envía hacia
+el 5 por el nodo 2, el camino con mejores enlaces, igual que batman-adv.
+\item \textbf{Recuperación de rutas.} Cuando cae el nodo 2, batman-adv tarda
+24.1~s en promedio en pasar la ruta al nodo 3; el simulador, 31.1~s con el
+enrutador por defecto y 25.2~s con el estricto. Los intervalos se solapan: en
+los dos casos la ruta sigue apuntando a un vecino muerto hasta que los OGM que
+llegan por el otro camino la superan. Mientras tanto, la entrega del eco cae a
+0.13 en batman-adv y a 0.04 o 0.05 en el simulador.
+\item \textbf{Caída del puente.} Con el nodo 4 caído no llega ningún eco en
+ninguno de los tres casos, y el nodo 1 conserva una ruta vieja hacia el 5 todo
+ese tiempo, también en batman-adv, que solo borra un nodo de origen tras 200~s
+sin oírlo. Cuando el puente vuelve, el primer eco llega en menos de un segundo y
+medio en los tres casos.
+\item \textbf{Entrega.} Con la red completa, el eco llega 0.73 de las veces en
+batman-adv y entre 0.66 y 0.68 en el simulador; en toda la prueba, 0.36 frente
+a 0.40.
+\end{itemize}
+
+La diferencia clara está en el arranque: batman-adv tarda unos 28~s en que el
+nodo 1 conozca a los otros cuatro y unos 33~s en devolver el primer eco, y el
+simulador unos 6~s y 4~s. batman-adv no acepta un vecino como siguiente salto
+hasta haber medido la calidad del enlace en los dos sentidos con varios OGM,
+mientras que este enrutador usa una ruta desde el primer OGM que recibe
+(Sección~\ref{sec:fidelidad}). Con OGM cada 4~s, esa espera es de varios
+periodos.
+
+La prueba se cumple: con la misma red, el simulador reproduce lo que hace
+batman-adv al formar la malla, al caer un nodo redundante y al caer un puente,
+y la diferencia en el arranque tiene una causa conocida. Su alcance es limitado:
+cinco nodos, enlaces con pérdidas fijas, sin radio real y sin el medio del
+simulador, que aquí se reemplaza por la tabla de enlaces. Valida el comportamiento
+del enrutador frente a batman-adv, no el modelo del medio.
+
+
+\section{Medio en decibelios (prueba P13)}
+\label{sec:res-medio-db}
+
+La prueba repite P4 (fallos con Gateway fijos) y P8 (fallos al azar y dirigidos)
+con el modelo del medio en decibelios de la Sección~\ref{sec:medio-db}. Primero
+se corrió el despliegue de referencia sin cambios. Como con el factor medido
+desaparecen todos los enlaces entre Gateway de pisos distintos
+(Tabla~\ref{tab:medio-enlaces}), la malla queda partida durante los 240~s de
+cada corrida, y aun así la cobertura media es de 1.000: cada parte conserva
+algún Gateway cerca de sus usuarios. Es el hallazgo principal del
+Capítulo~\ref{cap:resultados} en su forma más extrema.
+
+Para repetir las pruebas se armó una variante del despliegue para este medio
+(\texttt{escenarios/fallos\_db/}): los Gateway que unen pisos se acercaron a la
+losa, a pocos metros uno de otro, y dos Nodos de usuario se movieron para que
+ningún enlace débil rodeara los papeles de cada nodo. Con un chequeo
+automático se comprobó que cada nodo conserva su papel: G2 es redundante, G6 es
+el único puente hacia el piso 3, G7 el único Gateway al alcance de N6 y G3 el
+único de N2. La Tabla~\ref{tab:sensibilidad-medio} compara los resultados con
+los del medio lineal.
+
+\begin{table}[htbp!]
+    \centering
+    \caption{Prueba P13: fallos con Gateway fijos (10 semillas) y fallos al azar y dirigidos (30 semillas) con el medio lineal y con el medio en decibelios. ``Partida'' es el tiempo con la malla partida, ``Rutas'' el tiempo de reconvergencia de las rutas y ``Entrega del radio'' la fracción de transmisiones que llega}
+    \label{tab:sensibilidad-medio}
+    \scriptsize
+    \input{MainMatter/Cap5/tablas/sensibilidad_medio}
+\end{table}
+
+Las métricas físicas salen iguales: la caída del puente parte la malla 90~s con
+cobertura de 1.000, la del Gateway de borde deja la cobertura en 0.938 y la
+cascada en 0.736. Es lo esperado, porque dependen de qué enlaces existen y el
+despliegue se armó para que fueran los mismos. La conclusión de P8 también se
+mantiene: los fallos dirigidos bajan la entrega de datos en 0.085 frente a los
+fallos al azar (IC del 95~\% de 0.057 a 0.114, $p < 10^{-5}$), mientras que la
+cobertura no los distingue (diferencia de 0.018, IC de $-0.009$ a 0.045).
+
+Lo que cambia es el protocolo. Con el medio en dB llega el 43~\% de las
+transmisiones en lugar del 60~\%, porque en un mismo piso aparecen muchos
+enlaces largos y débiles; las rutas tardan más en
+rehacerse tras una caída (de dos a cinco veces), y aparecen alertas falsas desde los 40~s aun sin
+fallos (con el medio lineal, la primera llegaba a los 126~s). La entrega de datos baja a la mitad (de 0.542 a 0.269 con fallos al
+azar). En resumen, \textit{las conclusiones de P4 y P8 no dependen de la forma
+del modelo del medio, pero las magnitudes del protocolo sí}: son las que más
+dependen del supuesto sobre la radio.
+
+\section{Enrutador más cercano a batman-adv (prueba P14)}
+\label{sec:res-estricto}
+
+La prueba repite P4, P7 y P8 con la variante estricta de \texttt{BatmanRouter}
+(Sección~\ref{sec:fidelidad}): reenvío solo desde el mejor vecino,
+penalización por salto y purga de rutas. La Tabla~\ref{tab:estricto} compara
+los resultados con los de la implementación sin cambios.
+
+\begin{table}[htbp!]
+    \centering
+    \caption{Prueba P14: resultados con el enrutador actual y con la variante estricta, más cercana a batman-adv. ``Bucles'' es la fracción de paquetes de datos perdidos dando vueltas; ``Exactitud'', la exactitud del conocimiento de rutas}
+    \label{tab:estricto}
+    \scriptsize
+    \input{MainMatter/Cap5/tablas/estricto}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Bucles.} Bajan, como se esperaba: de 1.3~\% a 0.5~\% de los
+paquetes con fallos al azar, de 1.2~\% a 0.3~\% con fallos dirigidos y de
+1.4~\% a 0.1~\% en \texttt{denso} con \textit{seguir}. Esto confirma que los
+bucles de la Sección~\ref{sec:res-protocolo} venían del reenvío de la primera
+copia, y no del protocolo.
+\item \textbf{Métricas físicas.} Iguales en P4: no dependen del enrutador.
+\item \textbf{Fallos dirigidos (P8).} La conclusión se mantiene: los fallos
+dirigidos bajan la entrega en 0.208 frente a los fallos al azar (IC del 95~\%
+de 0.158 a 0.259).
+\item \textbf{Movimiento con tráfico (P7).} En \texttt{denso}, el movimiento
+descentralizado sigue entregando más que \textit{seguir} (0.127 más, IC de
+0.099 a 0.155) y que \textit{repartir} (0.091 más, IC de 0.064 a 0.117). En
+\texttt{base}, en cambio, su ventaja sobre \textit{repartir} deja de ser
+concluyente (0.006, IC de $-0.012$ a 0.023). Esa parte de P7 depende de la
+implementación del enrutador.
+\item \textbf{Costo.} La reconvergencia de las rutas es más lenta (de 7.7~s a
+30.8~s tras la caída del Gateway redundante) y aparecen alertas falsas hacia
+los 49~s. Al reenviar menos copias, un OGM que se pierde en el mejor camino ya
+no llega por otro. batman-adv compensa esto enviando un OGM por segundo, cuatro
+veces más que aquí.
+\end{itemize}
+
+La purga de rutas a los 200~s no cambia las rutas viejas de estas corridas,
+porque las caídas duran menos que eso. batman-adv tampoco borra antes a un
+nodo de origen que dejó de oír, como muestra la prueba P12.
 
 \section{Lo que las pruebas mostraron sobre el protocolo}
 \label{sec:res-protocolo}
@@ -338,8 +512,11 @@ nodos fijos y la semilla 1, el TQ medio pasó a 0.740 en \texttt{base}, 0.514 en
 \texttt{denso} y 0.711 en \texttt{particion}. La red parecía perfecta sin serlo.
 \end{itemize}
 
-Los dos primeros no se corrigieron, a propósito: hacerlo cambiaría el
-funcionamiento del protocolo, y se prefirió reportarlos. Son el tipo de hallazgo
+Los dos primeros no se corrigieron en la implementación por defecto, a
+propósito: hacerlo cambiaría el funcionamiento del protocolo y todas las cifras,
+y se prefirió reportarlos. Su efecto se midió con la variante estricta
+(prueba P14, Sección~
+ef{sec:res-estricto}). Son el tipo de hallazgo
 que justifica ejecutar el código en lugar de un modelo idealizado: una copia
 escrita con la especificación en mente no los habría producido. Y, a la
 inversa, marcan el límite de los resultados: parte de las pérdidas de este
@@ -348,7 +525,7 @@ capítulo pertenecen a esta implementación y no a B.A.T.M.A.N.\ en general.
 \section{Resumen de las pruebas}
 \label{sec:res-resumen}
 
-La Tabla~\ref{tab:resumen-pruebas} reúne las once pruebas. Cuando una prueba se
+La Tabla~\ref{tab:resumen-pruebas} reúne las catorce pruebas. Cuando una prueba se
 cumple solo en parte, el porcentaje indica en qué fracción de los casos se
 obtuvo lo esperado: P6, en 2 de los 5 escenarios; P7, en 2 de los 3 escenarios
 con tráfico, y P9, en 1 de los 2 mapas. La explicación de cada caso está en las
@@ -384,6 +561,12 @@ Secciones~\ref{sec:res-movilidad} (P6 y P7) y~\ref{sec:res-generalidad} (P9).
         P10 & Tablas idénticas al repetir & Idénticas byte a byte en dos computadores & Sí \\
         \hline
         P11 & El costo crece con los nodos & Más rápido que el tiempo real hasta decenas de nodos & Sí \\
+        \hline
+        P12 & El simulador y batman-adv se comportan igual en la misma red & Mismo camino; cambio de ruta tras caer 2 en 24.1~s (batman-adv) y 25 a 31~s (simulador); sin entrega con el puente caído y ruta vieja en los dos; arranque: 28~s frente a 6~s & Sí \\
+        \hline
+        P13 & Con el medio en dB se mantienen P4 y P8 & Iguales en lo físico; dirigidos: 0.085 menos de entrega; el radio entrega 0.43 en vez de 0.60 & Sí \\
+        \hline
+        P14 & Menos bucles; se mantienen P4, P7 y P8 & Bucles de 1.3~\% a 0.5~\%; P4 y P8 iguales; P7 solo en \texttt{denso} & En parte (P7) \\
         \hline
     \end{tabular}
 \end{table}
@@ -455,8 +638,11 @@ limitaciones declaradas.
 \end{table}
 
 \textbf{Hasta dónde llegan estas conclusiones.} Sin una validación con equipos
-físicos ni contra batman-adv, las magnitudes absolutas no se pueden trasladar a
-una red real. El medio es optimista en varios
+físicos, las magnitudes absolutas no se pueden trasladar a una red real. La
+comparación con batman-adv (P12) se hizo en una red emulada de cinco nodos, y
+las pruebas P13 y P14 muestran qué conclusiones resisten un cambio de medio y de
+enrutador: las de cobertura y fallos dirigidos, sí; las magnitudes del
+protocolo, no. El medio es optimista en varios
 aspectos~\cite{Kotz2004Assumptions} y los umbrales del movimiento se ajustaron
 sobre parte de los mismos escenarios. Los resultados más sólidos son los que
 tienen una causa física clara, como el de la cobertura frente a la partición;

@@ -1,0 +1,41 @@
+# Variante del despliegue de escenarios/fallos/ para el medio en decibelios
+# (modelo_medio=log_distancia, sim/radio.py): pérdida con exponente 3 y
+# factor de atenuación por piso de Seidel y Rappaport (12.9 dB a través de
+# un piso y 18.7 dB a través de dos). Con ese factor, los enlaces entre
+# Gateway de pisos distintos del despliegue original desaparecen todos (el
+# lineal multiplica por 0.8 por piso, mucho menos), así que los Gateway que unen pisos se pusieron
+# cerca de la losa. Se conservan los papeles: G2 es redundante, G6 es el
+# único puente hacia el piso 3, G7 el único Gateway de N6 y G3 el único de
+# N2. N2 y N5 se movieron para que ningún enlace débil entre usuarios
+# rodee esos papeles (con este medio, en un mismo piso hay enlaces débiles
+# hasta unos 25 m). Ver lotes/sensibilidad_medio.json y robustez_db.json.
+
+name: fallo_puente_db
+
+[medium]
+rango_comm=12
+falloff=0.5
+modelo_medio=log_distancia
+
+[protocol]
+static=true
+
+[nodes]
+# id  rol  x   y      (piso 1: y 0-10 · piso 2: y 10-20 · piso 3: y 20-30)
+1    G    6    8
+2    G    14   9.5
+3    G    28   9.5
+4    G    12   18.5
+5    G    20   11.5
+6    G    12   21.5
+7    G    25   25
+101  N    2    2
+102  N    39   2
+103  N    4    17
+104  N    18   18
+105  N    13   29.5
+106  N    39   28
+
+[events]
+fail     6  60
+recover  6  150

@@ -1,0 +1,79 @@
+{
+  "nombre": "movilidad_datos_estricto",
+  "duracion": 200,
+  "semillas": 30,
+  "escenarios": [
+    {
+      "escenario": "base",
+      "movilidad": "seguir",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "escenario": "base",
+      "movilidad": "repartir",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "escenario": "base",
+      "movilidad": "descentralizada",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "escenario": "colapso_progresivo",
+      "movilidad": "seguir",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "escenario": "colapso_progresivo",
+      "movilidad": "repartir",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "escenario": "colapso_progresivo",
+      "movilidad": "descentralizada",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "escenario": "denso",
+      "movilidad": "seguir",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "escenario": "denso",
+      "movilidad": "repartir",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    },
+    {
+      "escenario": "denso",
+      "movilidad": "descentralizada",
+      "trafico": 6,
+      "parametros": {
+        "batman_estricto": 1
+      }
+    }
+  ]
+}
