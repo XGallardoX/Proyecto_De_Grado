@@ -637,6 +637,53 @@ limitaciones declaradas.
     \end{tabular}
 \end{table}
 
+\textbf{Comparación con cada familia de herramientas.} La
+Tabla~\ref{tab:faltantes} detalla ns-3 porque es la herramienta general más
+cercana: trae un módulo de edificios y permite ejecutar código de Linux. Pero la
+revisión del Capítulo~\ref{cap:estado-arte} incluye otras, y la
+Tabla~\ref{tab:comparacion-criterios} las compara con este simulador en los
+mismos criterios. Las celdas con una raya (---) indican que la revisión no
+encontró ese aspecto descrito para la herramienta; no que no exista. Ninguna
+herramienta reúne a la vez el código del nodo sin reescribir, un medio de
+radiofrecuencia con pisos y la medición de lo que cree cada nodo; en cambio, todas
+ofrecen algo que este simulador no tiene, sobre todo en escala y en detalle del
+medio.
+
+\begin{table}[htbp!]
+    \centering
+    \caption{Comparación por criterio con las familias de herramientas revisadas. «Usuario» significa que el usuario lo programa}
+    \label{tab:comparacion-criterios}
+    \scriptsize
+    \begin{tabular}{|p{2.5cm}|p{1.7cm}|p{1.7cm}|p{1.7cm}|p{2.2cm}|p{1.9cm}|p{1.9cm}|}
+        \hline
+        \textbf{Criterio} & \textbf{ns-3} & \textbf{OMNeT++ / INET} & \textbf{Cooja} & \textbf{EMANE, CORE y Mininet-WiFi} & \textbf{PeerSim y OverSim} & \textbf{Este simulador} \\
+        \hline
+        Código del nodo sin reescribirlo & Parcial (solo con \textit{Direct Code Execution}) & No & Sí (\textit{firmware} real sobre \textit{hardware} emulado) & Sí & PeerSim, no; OverSim, parcial & Sí (clases en Python) \\
+        \hline
+        Medio de radiofrecuencia & Sí & Sí & --- & Sí en EMANE; configurable en los demás & No (capa de aplicación) & Sí, simple \\
+        \hline
+        Pérdida entre pisos de un edificio & Módulo de edificios, por configurar & --- & --- & Por configurar & No & Sí, incluida (lineal y en dB) \\
+        \hline
+        Medir lo que cree cada nodo & Usuario & Usuario & Usuario & Usuario & Usuario & Incluido \\
+        \hline
+        Repetir una corrida exacta & Sí & Sí & Sí & Difícil (tiempo real) & Sí & Sí \\
+        \hline
+        Costo por nodo y escala & Redes grandes & Redes grandes & --- & Alto por nodo; CORE, más de cien nodos & Muy escalables & Decenas de nodos \\
+        \hline
+        Colisiones y retardo & Sí & Sí & --- & Sí & No & No \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Además de las herramientas, el trabajo hace tres comparaciones propias. Frente al
+simulador de partida, se eliminaron los tres usos de información global
+(Sección~\ref{sec:problema}). Frente al módulo batman-adv real, la prueba P12
+compara el camino elegido y el tiempo de recuperación en una red de cinco nodos.
+Y frente a la inundación, la prueba P9 compara la entrega en dos mapas.
+Comparar los mismos escenarios con ns-3 o con un emulador con EMANE queda como
+trabajo futuro; no se hizo porque exigiría reescribir el nodo en C++ o montar la
+emulación de cada equipo, que es justo el costo que este diseño busca evitar.
+
 \textbf{Hasta dónde llegan estas conclusiones.} Sin una validación con equipos
 físicos, las magnitudes absolutas no se pueden trasladar a una red real. La
 comparación con batman-adv (P12) se hizo en una red emulada de cinco nodos, y

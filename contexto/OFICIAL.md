@@ -45,6 +45,27 @@ Ojo con los números: los nombres de carpeta no coinciden con el capítulo
 impreso. Lo que el código y los documentos viejos llaman "Capítulo 5" es el
 **Capítulo 6** del PDF. Dentro del texto se usan siempre `\ref`.
 
+## Observaciones de la sustentación (2026-12-10), aplicadas el 2026-12-11
+
+El jurado pidió tres cosas. Quedaron así (100 páginas, compila sin errores ni
+referencias rotas; `Plantilla/documento_actual.pdf` ya es esa versión):
+
+1. **Comparar con más simuladores y en más aspectos:** Cap. 6, nueva tabla
+   `tab:comparacion-criterios` (ns-3, OMNeT++/INET, Cooja, EMANE/CORE/Mininet-WiFi,
+   PeerSim/OverSim frente a este simulador, en siete criterios) y un párrafo con
+   las tres comparaciones propias (simulador de partida, batman-adv en P12,
+   inundación en P9). Las celdas salen de lo que dice el Cap. 3; la raya (—) es
+   «no se encontró en la revisión». Comparar los mismos escenarios en ns-3 queda
+   como trabajo futuro.
+2. **Por qué tres tipos de paquete (UDP, ICMP y TCP) y no uno:** Cap. 5, sección
+   «Envío de paquetes de datos», párrafo nuevo con el alcance en capas (se
+   modelan de forma simplificada la física, el enlace, la red y el transporte; no
+   sesión, presentación ni aplicación). Además se corrigió el Cap. 2, que decía
+   que no se comparaba con batman-adv (P12 sí lo hace, en una red emulada de
+   cinco nodos).
+3. **Objetivos específicos «poco específicos»:** no se cambiaron. Son los fijados
+   con el tutor el 2026-11-13 (requerimientos, diseño, implementación y pruebas).
+
 ## Correcciones del tutor del 2026-12-07 (aplicadas el mismo día)
 
 El tutor pidió cuatro cambios antes de la sustentación (jueves 10 de diciembre,

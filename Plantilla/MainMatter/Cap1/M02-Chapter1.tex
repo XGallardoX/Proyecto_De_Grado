@@ -129,9 +129,12 @@ dirigidas; tráfico de datos configurable con paquetes de tipo UDP, ICMP y TCP;
 tres modos de movimiento de los Gateway y tres de los usuarios; y el análisis de
 resultados por lotes de corridas.
 
-\textbf{No se incluye:} el despliegue físico de la malla; la comparación contra
-el módulo batman-adv del núcleo de Linux~\cite{OpenMesh2024Batmanadv} o contra
-otro simulador; las colisiones, la interferencia y el detalle de la capa de
+\textbf{No se incluye:} el despliegue físico de la malla; una comparación
+amplia contra el módulo batman-adv del núcleo de Linux~\cite{OpenMesh2024Batmanadv}
+(solo se hizo una, limitada a una red emulada de cinco nodos, en la prueba P12) ni
+contra otro simulador en funcionamiento; la pila de protocolos completa (el
+trabajo modela el medio, el enrutamiento y tres tipos de paquete simplificados,
+no las capas de sesión, presentación ni aplicación); las colisiones, la interferencia y el detalle de la capa de
 acceso al medio; la medición del retardo, porque cada salto se resuelve dentro de
 un paso; ni la seguridad de la red.
 

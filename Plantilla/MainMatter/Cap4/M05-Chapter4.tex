@@ -325,6 +325,27 @@ protocolo de lo que es física. Cada salto se resuelve dentro del mismo paso,
 porque un salto real dura mucho menos que 0.5~s; por eso el simulador no mide el
 retardo (la interfaz muestra solo una estimación, descrita más abajo).
 
+\textbf{Por qué tres tipos de paquete y no uno.} Un solo tipo bastaba para
+comprobar que las tablas de rutas deciden el recorrido, pero no para saber
+\emph{por qué} se pierde un paquete. Cada tipo responde algo distinto sobre el
+mismo enrutador. UDP es la referencia: un envío de ida sin recuperación, así que
+mide lo que la malla entrega por sí sola. ICMP exige además la vuelta, y el
+destino usa su propia tabla para regresar: pone a prueba las rutas en los dos
+sentidos. TCP reenvía lo que no se confirma, y por eso separa las pérdidas del
+radio, que se recuperan, de las del enrutamiento, como la falta de ruta, que no
+se recuperan. Esa separación es el resultado de la prueba P3
+(Sección~\ref{sec:res-tipos}) y no habría aparecido con un solo tipo.
+
+Con los tres tipos el simulador no modela la pila de Internet completa. Modela,
+de forma simplificada, el medio de radiofrecuencia (capa física), los reintentos
+por salto (capa de enlace), el enrutamiento B.A.T.M.A.N. (capa de red) y el
+comportamiento de extremo a extremo de ICMP, UDP y TCP (capas de red y de
+transporte). No hay sesión, presentación ni aplicación, ni establecimiento de
+conexión ni control de congestión de TCP; es un límite declarado en la
+Tabla~\ref{tab:faltantes}. Si solo se hubiera evaluado el enrutamiento, el
+trabajo habría quedado en la capa de red y no habría mostrado que el tipo de
+paquete cambia la entrega, de 0.646 en ICMP a 0.924 en TCP.
+
 \textbf{Tipos de paquete.} El usuario elige qué tipo de paquete se envía,
 cuántos y cada cuánto tiempo. Los tres tipos usan el mismo avance salto a
 salto y se diferencian en lo que ocurre entre el origen y el destino:
