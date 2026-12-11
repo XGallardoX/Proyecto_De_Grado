@@ -122,6 +122,12 @@ que midan su cobertura y su adaptabilidad ante distintos tipos de fallo.
 \section{Alcance y limitaciones}
 \label{sec:alcance}
 
+\textbf{El alcance de este trabajo es virtual.} Todo ocurre dentro de un
+simulador: no se llevó a una red física ni se probó con equipos de radio. Por
+eso el trabajo no define qué antena, qué tecnología de red (por ejemplo, Wi-Fi) ni
+qué equipos se usarían en un despliegue real. Esa decisión depende de las
+condiciones del lugar y queda para una etapa posterior de validación con equipos.
+
 \textbf{Se incluye:} un simulador en Python que avanza en pasos de 0.5~s, con
 uso por terminal, ventana propia e interfaz web local; escenarios en un edificio
 por pisos y en campo abierto; caídas y recuperaciones programables, al azar o
@@ -137,6 +143,19 @@ trabajo modela el medio, el enrutamiento y tres tipos de paquete simplificados,
 no las capas de sesión, presentación ni aplicación); las colisiones, la interferencia y el detalle de la capa de
 acceso al medio; la medición del retardo, porque cada salto se resuelve dentro de
 un paso; ni la seguridad de la red.
+
+\textbf{Qué no representa el modelo del entorno físico.} El medio de
+radiofrecuencia es una función de la distancia entre dos nodos y de los pisos
+que los separan (Sección~\ref{sec:medio}). Sus parámetros describen un equipo
+genérico de baja potencia para interiores, no una antena ni una tecnología
+concreta. Por eso no se tienen en cuenta el tipo de antena ni su orientación, el
+estándar de red (Wi-Fi u otro) con sus velocidades y su acceso al medio, ni los
+factores del ambiente, como el viento, la lluvia, la temperatura o la
+interferencia de otras redes. El modelo en decibelios de la prueba P13 añade una
+variación aleatoria que representa, en conjunto, estas incertidumbres, pero sus
+valores son supuestos y no se calibraron con mediciones. Llevar el trabajo a lo
+físico implicaría elegir los equipos, medir la señal en el lugar y ajustar los
+parámetros del modelo con esas mediciones.
 
 Dos precisiones condicionan la interpretación del trabajo. Primero, el código
 que se ejecuta es la implementación en Python del nodo de red de este proyecto

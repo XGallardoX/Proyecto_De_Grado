@@ -65,6 +65,11 @@ referencias rotas; `Plantilla/documento_actual.pdf` ya es esa versión):
    cinco nodos).
 3. **Objetivos específicos «poco específicos»:** no se cambiaron. Son los fijados
    con el tutor el 2026-11-13 (requerimientos, diseño, implementación y pruebas).
+   En su lugar, la sección 2.4 «Alcance y limitaciones» (Cap. 2) ahora abre
+   diciendo que **el alcance es virtual** (no se llevó a lo físico; no define
+   antena, tecnología de red ni equipos) y añade qué no representa el modelo del
+   entorno físico (antena, Wi-Fi u otro estándar, viento, lluvia, temperatura,
+   interferencia). El jurado preguntó por antena, red y viento.
 
 ## Correcciones del tutor del 2026-12-07 (aplicadas el mismo día)
 
